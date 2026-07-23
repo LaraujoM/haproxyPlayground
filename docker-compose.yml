@@ -1,0 +1,30 @@
+services:
+  haproxy:
+    image: haproxy:3.0
+    container_name: haproxy
+    volumes:
+      - ./haproxy/conf/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    ports:
+      - "8080:80"   # HTTP proxy
+      - "8404:8404" # Stats page
+    depends_on:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "haproxy -c -f /usr/local/etc/haproxy/haproxy.cfg"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 128M
+        reservations:
+          cpus: "0.10"
+          memory: 32M
+
+  backend:
+    image: kennethreitz/httpbin
+    container_name: haproxy-httpbin
+    ports:
+      - "9000:80"
